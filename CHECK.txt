@@ -1,0 +1,23 @@
+# 검증 기록 (AI Assistant, 2026-12-26)
+
+도구: GAP 4.12.1 (TomLib 1.2.11), Python 3.13, numpy, scipy, cvxpy 1.10 (Clarabel, SCS 3.2).
+
+## 1. 정식화 (code/gap/forced_check.g)
+uncovered element orders: [ [ 7, 25080 ], [ 11, 15960 ] ]
+C7: 4180 subgroups, containment counts [ [ 2, 4180 ] ]
+C11: 1596 subgroups, containment counts [ [ 2, 1596 ] ]
+
+## 2. 상한 덮개 (cd data && gap -q ../code/gap/verify_cover.g)
+|G| = 175560, simple: true, is J1: J(1)
+subgroups: 5407, largest order: 660, covered: 175560 of 175560
+
+## 3. 하한 증명서
+python3 code/verify_sdp3.py 7 data certs/sdp3_dual_G7.npy
+  alpha(G7) <= 348.489828  ->  alpha <= 348,  tau >= 697
+python3 code/verify_sdp3.py 11 data certs/sdp3_dual_G11.npy
+  alpha(G11) <= 75.157969  ->  alpha <= 75,  tau >= 191
+python3 code/verify_sdp4_G11.py data certs/sdp4_dual_G11.npz
+  variables 1018 (pairs/triples/4-sets: {'p': 3, 't': 30, 'q': 984}) matrices 15
+  alpha(G11) <= 70.783943  ->  alpha <= 70,  tau >= 196
+
+결론: 4466 + 697 + 196 = 5359 ≤ σ(J₁) ≤ 4466 + 745 + 196 = 5407.

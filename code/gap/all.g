@@ -1,0 +1,20 @@
+tom := TableOfMarks("J1");; G := UnderlyingGroup(tom);;
+mx := MaximalSubgroupsTom(tom);; reps := List(mx[1], i -> RepresentativeTom(tom, i));;
+H := First(reps, h -> Size(h)=168);; L := First(reps, h->Size(h)=660);;
+conjs := function(K) local t; t := RightTransversal(G, Normalizer(G,K)); return List(t, g->K^g); end;;
+Hs := conjs(H);; Ls := conjs(L);;
+aH := List(GeneratorsOfGroup(G), g -> List([1..1045], j -> Position(Hs, Hs[j]^g)));;
+aL := List(GeneratorsOfGroup(G), g -> List([1..266], j -> Position(Ls, Ls[j]^g)));;
+PrintTo("gensH.txt", aH, "\n"); PrintTo("gensL.txt", aL, "\n");
+graph := function(Ks, p) local P, syl; P := SylowSubgroup(G, p);
+  syl := List(RightTransversal(G, Normalizer(G,P)), g->P^g);
+  return List(syl, S -> Filtered([1..Length(Ks)], j -> IsSubset(Ks[j], S))); end;;
+PrintTo("g7.txt", graph(Hs,7), "\n"); PrintTo("g11.txt", graph(Ls,11), "\n");
+nc := Length(OrdersTom(tom));; out := [];
+for i in [1..nc] do K := RepresentativeTom(tom, i);
+  if Size(K) > 1 then
+    o11 := List(Orbits(K, [1..266], function(j,g) return Position(Ls, Ls[j]^g); end), Set);
+    o7 := List(Orbits(K, [1..1045], function(j,g) return Position(Hs, Hs[j]^g); end), Set);
+    Add(out, [i, Size(K), StructureDescription(K), o11, o7]); fi; od;
+PrintTo("orbs.txt", out, "\n");
+QUIT;
