@@ -9,7 +9,7 @@ C11: 1596 subgroups, containment counts [ [ 2, 1596 ] ]
 
 ## 2. 상한 덮개 (cd data && gap -q ../code/gap/verify_cover.g)
 |G| = 175560, simple: true, is J1: J(1)
-subgroups: 5407, largest order: 660, covered: 175560 of 175560
+subgroups: 5406, largest order: 660, covered: 175560 of 175560
 
 ## 3. 하한 증명서
 python3 code/verify_sdp3.py 7 data certs/sdp3_dual_G7.npy
@@ -20,4 +20,11 @@ python3 code/verify_sdp4_G11.py data certs/sdp4_dual_G11.npz
   variables 1018 (pairs/triples/4-sets: {'p': 3, 't': 30, 'q': 984}) matrices 15
   alpha(G11) <= 70.783943  ->  alpha <= 70,  tau >= 196
 
-결론: 4466 + 697 + 196 = 5359 ≤ σ(J₁) ≤ 4466 + 745 + 196 = 5407.
+python3 code/verify_sdp4_G7.py data certs/sdp4_dual_G7.npz
+  variables 245911 matrices 11
+  before moving: P = 0.67183
+  after moving: P = 0.04705
+  alpha(G7) <= 345.818108  ->  alpha <= 345,  tau >= 700
+
+결론: 4466 + 700 + 196 = 5362 ≤ σ(J₁) ≤ 4466 + 744 + 196 = 5406.
+(덮개의 G₇ 부분은 크기 301 독립집합 data/I7.g의 여집합 744개.)

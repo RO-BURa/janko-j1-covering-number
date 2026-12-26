@@ -59,3 +59,44 @@ def verify(specs, Zs, nv, n, log=print):
         for Mv,sg in terms: c+=sg*np.bincount(Mv.ravel(),weights=Zs_.ravel(),minlength=nv+1)
     c=c[:nv]; b=c[0]+np.clip(c[1:],0,None).sum()
     log(f'certificate: alpha <= {b}  (c0={c[0]}, slack={np.clip(c[1:],0,None).sum()})'); return b
+def verify2(specs, Zs, nv, n, log=print):
+    """Sharper Lagrangian bound using 0 <= y_v <= y_1 for every set variable v>=2."""
+    c=np.zeros(nv+1); c[1]+=n
+    for (Lab,terms),Zl in zip(specs,Zs):
+        Z=Zl[Lab]; Z=(Z+Z.T)/2; lam=np.linalg.eigvalsh(Z)
+        eps=max(0.0,-lam.min())+1e-12*max(1,np.abs(lam).max())+1e-12
+        Zp=Z+eps*np.eye(Z.shape[0])
+        for Mv,sg in terms: c+=sg*np.bincount(Mv.ravel(),weights=Zp.ravel(),minlength=nv+1)
+    c=c[:nv]; P=np.clip(c[2:],0,None).sum(); den=n-c[1]-P
+    b=n*c[0]/den if den>0 else np.inf
+    log(f'certificate(v2): alpha <= {b}  (c0={c[0]}, c1={c[1]}, P={P})'); return b
+def coeffs(specs, Zs, nv, n):
+    c=np.zeros(nv+1); c[1]+=n
+    for (Lab,terms),Zl in zip(specs,Zs):
+        Z=Zl[Lab]; Z=(Z+Z.T)/2; lam=np.linalg.eigvalsh(Z)
+        eps=max(0.0,-lam.min())+1e-12*max(1,np.abs(lam).max())+1e-12
+        Zp=Z+eps*np.eye(Z.shape[0])
+        for Mv,sg in terms: c+=sg*np.bincount(Mv.ravel(),weights=Zp.ravel(),minlength=nv+1)
+    return c[:nv]
+def pushdown(c, subs_list, n):
+    """subs_list: list of (child_var_array, [parent_var_arrays]) levels, processed in order.
+    Moves positive coefficient of a set variable onto subset variables (y_child <= y_parent)."""
+    c=c.copy()
+    for child,parents in subs_list:
+        # unique child -> parents
+        P=np.stack(parents,axis=1)
+        _,first=np.unique(child,return_index=True)
+        for idx in first:
+            v=child[idx]
+            if v<2 or v>=len(c) or c[v]<=0: continue
+            for u in P[idx]:
+                if u>=len(c) or u==v: continue
+                if c[v]<=0: break
+                cap=-c[u] if u>=2 else np.inf
+                if u==1: c[1]+=c[v]; c[v]=0; break
+                if cap<=0: continue
+                t=min(cap,c[v]); c[u]+=t; c[v]-=t
+    return c
+def bound_from_c(c,n):
+    P=np.clip(c[2:],0,None).sum(); den=n-c[1]-P
+    return n*c[0]/den if den>0 else np.inf, P
